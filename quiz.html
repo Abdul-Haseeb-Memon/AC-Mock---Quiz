@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applied Calculus Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a2e;font-family:Georgia,serif;color:#f0f0f0;padding:16px;min-height:100vh}
+.wrap{max-width:680px;margin:0 auto}
+h1{font-size:22px;color:#e2b96f;text-align:center;margin-bottom:4px}
+.sub{color:#8899aa;font-size:12px;text-align:center;font-family:sans-serif;margin-bottom:16px;line-height:1.6}
+/* score box */
+.scorebox{background:#131828;border:2px solid #e2b96f;border-radius:10px;padding:14px;text-align:center;margin-bottom:16px}
+.scorenum{font-size:30px;color:#e2b96f;font-weight:700;font-family:monospace}
+.scorelbl{font-size:12px;color:#8899aa;font-family:sans-serif;margin-top:3px}
+.prog{background:#0d1117;border-radius:20px;height:8px;margin-top:10px;overflow:hidden}
+.progbar{height:100%;background:#e2b96f;border-radius:20px;transition:width .3s;width:0%}
+/* section label */
+.seclbl{font-size:11px;color:#e2b96f;font-family:monospace;letter-spacing:2px;font-weight:700;padding:10px 0 6px;border-top:1px solid #1e2a40;margin-top:10px}
+/* question card */
+.qcard{background:#131828;border:2px solid #1e3050;border-radius:10px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.qcard.ok{border-color:#4ecca3;background:rgba(78,204,163,.04)}
+.qcard.bad{border-color:#ff6b6b;background:rgba(255,107,107,.04)}
+.qnum{font-size:10px;color:#7ec8e3;font-family:monospace;letter-spacing:1.5px;margin-bottom:6px}
+.qtag{display:inline-block;font-size:10px;background:#1e3050;color:#7ec8e3;font-family:monospace;padding:2px 8px;border-radius:10px;margin-bottom:8px}
+.qtext{font-size:15px;color:#fff;margin-bottom:10px;line-height:1.7;font-weight:700}
+/* function display */
+.funcbox{background:#0d1117;border:1px solid #2a3a55;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.funclabel{font-size:11px;color:#e2b96f;font-family:monospace;margin-bottom:8px;letter-spacing:1px}
+.pieces{display:flex;align-items:stretch;gap:6px}
+.bigbrace{font-size:56px;color:#e2b96f;font-weight:100;line-height:1;display:flex;align-items:center}
+.rows{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pform{font-size:17px;color:#fff;min-width:160px}
+.pcond{font-size:13px;color:#7ec8e3;font-family:monospace;background:#0f2040;padding:3px 10px;border-radius:4px}
+/* hint */
+.hint{background:rgba(226,185,111,.07);border-left:3px solid #e2b96f;padding:7px 10px;border-radius:0 6px 6px 0;font-size:13px;color:#e2b96f;font-family:sans-serif;margin-bottom:10px;line-height:1.5}
+/* options */
+.opts{display:flex;flex-direction:column;gap:6px}
+.obtn{background:#0d1117;border:1.5px solid #1e3050;border-radius:8px;padding:10px 14px;font-size:14px;color:#fff;cursor:pointer;text-align:left;font-family:Georgia,serif;transition:all .15s;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
+.obtn:hover:not(:disabled){border-color:#e2b96f;background:rgba(226,185,111,.06)}
+.obtn:disabled{cursor:default}
+.letter{font-family:monospace;color:#e2b96f;font-weight:700;font-size:13px;min-width:20px;padding-top:1px}
+.obtn.correct{background:rgba(78,204,163,.15);border-color:#4ecca3;color:#4ecca3;font-weight:700}
+.obtn.wrong{background:rgba(255,107,107,.15);border-color:#ff6b6b;color:#ff6b6b;font-weight:700}
+.obtn.showans{background:rgba(78,204,163,.1);border-color:#4ecca3;color:#4ecca3}
+/* explanation */
+.exp{margin-top:10px;padding:12px 14px;background:#0d1117;border-left:3px solid #4ecca3;border-radius:0 8px 8px 0;font-size:13px;font-family:sans-serif;line-height:1.8;display:none}
+.exp.show{display:block}
+.ct{color:#4ecca3;font-weight:700}
+.wt{color:#ff6b6b;font-weight:700}
+.expb{color:#e2b96f;font-weight:700}
+.exph{color:#fff}
+/* final result */
+.finalbox{background:rgba(78,204,163,.1);border:2px solid #4ecca3;border-radius:10px;padding:16px;text-align:center;margin-top:16px;display:none}
+.finalbox.show{display:block}
+.finalscore{font-size:32px;color:#4ecca3;font-weight:700;font-family:monospace}
+.finalmsg{font-size:14px;color:#fff;font-family:sans-serif;margin-top:6px;line-height:1.6}
+.resetbtn{display:block;width:100%;margin-top:16px;background:#e2b96f;color:#1a1a2e;border:none;border-radius:20px;padding:12px;font-size:14px;font-weight:700;font-family:sans-serif;cursor:pointer;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📝 Applied Calculus — Full Quiz</h1>
+<p class="sub">20 Questions · 5 Topics · Every question fully explained<br>Tap an answer to see if you are correct — with step by step explanation<br>23BSCYS038-M3M0N</p>
+
+<div class="scorebox">
+  <div class="scorenum" id="sc">0 / 20</div>
+  <div class="scorelbl">Correct answers so far</div>
+  <div class="prog"><div class="progbar" id="pb"></div></div>
+</div>
+
+<div id="qbox"></div>
+<div class="finalbox" id="finalbox">
+  <div class="finalscore" id="fscore"></div>
+  <div class="finalmsg" id="fmsg"></div>
+</div>
+<button class="resetbtn" onclick="resetQ()">🔄 Reset — Try Again</button>
+</div>
+
+<script>
+const Qs=[
+
+// SECTION A — INTERVALS
+{sec:"📌 SECTION A — Intervals (4 Questions)",tag:"INTERVAL",
+q:"QUESTION: What type of interval is [ 1 , 5 ] and what does it mean?",
+fn:null,hint:"Square brackets [ and ] always mean the endpoint IS included in the set.",
+opts:[
+"Open interval. Means 1 &lt; x &lt; 5. Neither 1 nor 5 are included.",
+"Closed interval. Means 1 ≤ x ≤ 5. Both 1 and 5 ARE included.",
+"Semi-closed. Means 1 ≤ x &lt; 5. Only 1 is included.",
+"Semi-open. Means 1 &lt; x ≤ 5. Only 5 is included."
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span> Let me explain every part:<br><br>
+<span class="expb">[ 1 , 5 ]</span> is a <span class="expb">Closed Interval</span>.<br><br>
+<span class="expb">Key rule for brackets:</span><br>
+→ Square bracket <span class="expb">[</span> or <span class="expb">]</span> = the endpoint IS included (use ≤ sign)<br>
+→ Reverse bracket <span class="expb">]</span> or <span class="expb">[</span> = the endpoint is NOT included (use &lt; sign)<br><br>
+So <span class="expb">[ 1 , 5 ]</span> means:<br>
+→ Left side: [ → 1 IS included → use ≤<br>
+→ Right side: ] → 5 IS included → use ≤<br>
+→ Written as: <span class="expb">1 ≤ x ≤ 5</span><br><br>
+This means x can be 1 itself, any number between 1 and 5, or 5 itself.`},
+
+{tag:"INTERVAL",
+q:"QUESTION: What type of interval is ] 1 , 5 [ and what does it mean?",
+fn:null,hint:"Reverse brackets ] and [ always mean the endpoint is NOT included in the set.",
+opts:[
+"Closed interval. Means 1 ≤ x ≤ 5. Both endpoints included.",
+"Open interval. Means 1 &lt; x &lt; 5. Neither endpoint is included.",
+"Semi-closed. Means 1 ≤ x &lt; 5. Only 1 is included.",
+"Semi-open. Means 1 &lt; x ≤ 5. Only 5 is included."
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">] 1 , 5 [</span> is an <span class="expb">Open Interval</span>.<br><br>
+<span class="expb">Reading it:</span><br>
+→ Left side: ] → 1 is NOT included → use &lt;<br>
+→ Right side: [ → 5 is NOT included → use &lt;<br>
+→ Written as: <span class="expb">1 &lt; x &lt; 5</span><br><br>
+x must be STRICTLY between 1 and 5.<br>
+The numbers 1 and 5 themselves are EXCLUDED.<br><br>
+<span class="expb">Real life example:</span> "Temperature is strictly between 1°C and 5°C" means it cannot be exactly 1 or exactly 5.`},
+
+{tag:"INTERVAL",
+q:"QUESTION: The interval [ 1 , 5 [ — what condition does x satisfy?",
+fn:null,hint:"Left bracket [ = closed = included. Right bracket [ reversed = open = excluded.",
+opts:[
+"1 &lt; x &lt; 5 — neither endpoint is included",
+"1 ≤ x ≤ 5 — both endpoints are included",
+"1 ≤ x &lt; 5 — left endpoint included, right endpoint NOT included",
+"1 &lt; x ≤ 5 — left NOT included, right endpoint included"
+],
+ans:2,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">[ 1 , 5 [</span> step by step:<br><br>
+Left side: <span class="expb">[</span> = square bracket = 1 IS included → use ≤<br>
+Right side: <span class="expb">[</span> = reverse bracket facing right = 5 is NOT included → use &lt;<br><br>
+So: <span class="expb">1 ≤ x &lt; 5</span><br><br>
+This is called <span class="expb">Semi-closed / Semi-open interval</span>.<br>
+"Semi" means "half" — one side is closed, the other is open.<br>
+x = 1 IS in the interval. x = 5 is NOT in the interval.`},
+
+{tag:"INTERVAL",
+q:"QUESTION: The interval ] 1 , 5 ] — what condition does x satisfy?",
+fn:null,hint:"Left ] = open = not included. Right ] = closed = included.",
+opts:[
+"1 &lt; x &lt; 5",
+"1 ≤ x ≤ 5",
+"1 ≤ x &lt; 5",
+"1 &lt; x ≤ 5"
+],
+ans:3,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">] 1 , 5 ]</span> step by step:<br><br>
+Left side: <span class="expb">]</span> = reverse bracket = 1 is NOT included → use &lt;<br>
+Right side: <span class="expb">]</span> = square bracket = 5 IS included → use ≤<br><br>
+So: <span class="expb">1 &lt; x ≤ 5</span><br><br>
+This is called <span class="expb">Semi-open / Semi-closed interval</span>.<br>
+x = 1 is NOT in the interval. x = 5 IS in the interval.<br><br>
+<span class="expb">Quick memory trick:</span><br>
+Square bracket = door CLOSED on that side (person included)<br>
+Reverse bracket = door OPEN on that side (person not included)`},
+
+// SECTION B — PIECEWISE
+{sec:"📌 SECTION B — Piecewise Functions (5 Questions)",tag:"PIECEWISE",
+q:"QUESTION: Using the function below — what is the value of f(5)?",
+fn:{rows:[{f:"f(x) = x + 5",c:"if &nbsp; 0 &lt; x ≤ 5"},{f:"f(x) = x² + 2sin(x)",c:"if &nbsp; 5 &lt; x ≤ 10"}]},
+hint:"Step 1: Is 5 in condition '0 &lt; x ≤ 5'? The ≤ sign means 5 IS included. Step 2: Use that formula.",
+opts:[
+"f(5) = 30 &nbsp; (using the second piece x² + 2sin(x))",
+"f(5) = 10 &nbsp; (using the first piece x + 5)",
+"f(5) cannot be found — 5 is not in the domain",
+"f(5) = 5 + 2sin(5) = result from second piece"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Step 1: Find which condition x = 5 satisfies</span><br>
+Condition 1: 0 &lt; x ≤ 5 → Is 0 &lt; 5 ≤ 5? → YES ✓ (the ≤ sign includes 5 itself)<br>
+Condition 2: 5 &lt; x ≤ 10 → Is 5 &lt; 5? → NO ✗ (strict &lt; means 5 not included here)<br><br>
+<span class="expb">Step 2: Use the first piece formula: x + 5</span><br>
+f(5) = 5 + 5 = <span class="expb">10 ✓</span><br><br>
+<span class="expb">Important:</span> x = 5 belongs to piece 1 ONLY because ≤ includes it there.`},
+
+{tag:"PIECEWISE",
+q:"QUESTION: Same function as Q5 above — what is the value of f(0)?",
+fn:{rows:[{f:"f(x) = x + 5",c:"if &nbsp; 0 &lt; x ≤ 5"},{f:"f(x) = x² + 2sin(x)",c:"if &nbsp; 5 &lt; x ≤ 10"}]},
+hint:"Check condition 1: '0 &lt; x'. The STRICT &lt; means 0 itself is NOT in the domain!",
+opts:[
+"f(0) = 0 + 5 = 5 &nbsp; (using first piece)",
+"f(0) = 0² + 2sin(0) = 0 &nbsp; (using second piece)",
+"f(0) cannot be found — 0 is not in any piece's domain",
+"f(0) = 5 always"
+],
+ans:2,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Step 1: Check x = 0 against all conditions</span><br>
+Condition 1: 0 &lt; x → Is 0 &lt; 0? → NO ✗<br>
+(The strict &lt; means x must be GREATER THAN 0. x = 0 itself is excluded.)<br>
+Condition 2: 5 &lt; x ≤ 10 → Is 0 in here? → NO ✗<br><br>
+<span class="expb">Conclusion: x = 0 is in NONE of the pieces</span><br>
+Therefore: <span class="expb">f(0) CANNOT BE FOUND</span> ✗<br><br>
+<span class="expb">Why?</span> The domain of this function starts at 0 but does NOT include 0 (strict inequality). Think of it as: "open gate" — 0 is at the gate but not let in.`},
+
+{tag:"PIECEWISE",
+q:"QUESTION: Using the function below — what is the value of f(−2)?",
+fn:{rows:[{f:"f(x) = x − 2",c:"if &nbsp; −2 ≤ x ≤ 2"},{f:"f(x) = 3 + x²",c:"if &nbsp; 2 &lt; x &lt; 10"},{f:"f(x) = 5 + 2x − x²",c:"if &nbsp; x &gt; 10"}]},
+hint:"Check: is −2 in condition '−2 ≤ x ≤ 2'? The ≤ sign means −2 IS included.",
+opts:[
+"f(−2) = −4",
+"f(−2) = 4",
+"f(−2) = 0",
+"f(−2) cannot be found — −2 not in domain"
+],
+ans:0,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Step 1: Which condition does x = −2 satisfy?</span><br>
+Condition 1: −2 ≤ x ≤ 2 → Is −2 ≤ −2 ≤ 2? → YES ✓<br>
+(The ≤ sign on the left includes −2 itself)<br><br>
+<span class="expb">Step 2: Use first piece formula: x − 2</span><br>
+f(−2) = −2 − 2 = <span class="expb">−4 ✓</span><br><br>
+<span class="expb">Double check:</span> −2 minus 2 = −4. Negative minus positive goes more negative.`},
+
+{tag:"PIECEWISE",
+q:"QUESTION: Same function as Q7 — what is the value of f(10)?",
+fn:{rows:[{f:"f(x) = x − 2",c:"if &nbsp; −2 ≤ x ≤ 2"},{f:"f(x) = 3 + x²",c:"if &nbsp; 2 &lt; x &lt; 10"},{f:"f(x) = 5 + 2x − x²",c:"if &nbsp; x &gt; 10"}]},
+hint:"Check each condition carefully. Piece 2: '2 &lt; x &lt; 10' — strict &lt; on RIGHT means 10 excluded! Piece 3: 'x &gt; 10' — strict &gt; means 10 excluded too!",
+opts:[
+"f(10) = 3 + 10² = 103",
+"f(10) cannot be found — 10 is not in any piece's domain",
+"f(10) = 5 + 2(10) − 10² = −75",
+"f(10) = 10 − 2 = 8"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Step 1: Check x = 10 against ALL conditions</span><br><br>
+Condition 1: −2 ≤ x ≤ 2 → Is 10 here? NO ✗<br>
+Condition 2: 2 &lt; x &lt; 10 → Is 2 &lt; 10 &lt; 10? NO ✗<br>
+(The strict &lt; on the right means 10 is NOT included here)<br>
+Condition 3: x &gt; 10 → Is 10 &gt; 10? NO ✗<br>
+(The strict &gt; means 10 is NOT included here either)<br><br>
+<span class="expb">Conclusion: x = 10 falls in NONE of the three pieces</span><br>
+<span class="expb">f(10) CANNOT BE FOUND ✗</span><br><br>
+This is a very common exam trick — the number 10 sits exactly between two conditions but is excluded from both.`},
+
+{tag:"PIECEWISE",
+q:"QUESTION: Same function as Q7 — what is the value of f(15)?",
+fn:{rows:[{f:"f(x) = x − 2",c:"if &nbsp; −2 ≤ x ≤ 2"},{f:"f(x) = 3 + x²",c:"if &nbsp; 2 &lt; x &lt; 10"},{f:"f(x) = 5 + 2x − x²",c:"if &nbsp; x &gt; 10"}]},
+hint:"Check: is 15 &gt; 10? YES. So use third piece: 5 + 2x − x²",
+opts:[
+"f(15) = 3 + 225 = 228",
+"f(15) = 15 − 2 = 13",
+"f(15) = 5 + 30 − 225 = −190",
+"f(15) cannot be found"
+],
+ans:2,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Step 1: Which condition does x = 15 satisfy?</span><br>
+Condition 3: x &gt; 10 → Is 15 &gt; 10? YES ✓<br><br>
+<span class="expb">Step 2: Use third piece: 5 + 2x − x²</span><br><br>
+<span class="expb">Step 3: Plug x = 15 in</span><br>
+f(15) = 5 + 2(15) − (15)²<br>
+= 5 + 30 − 225<br>
+= 35 − 225<br>
+= <span class="expb">−190 ✓</span><br><br>
+Note: (15)² = 15 × 15 = 225`},
+
+// SECTION C — LIMITS
+{sec:"📌 SECTION C — Limits of Piecewise Functions (4 Questions)",tag:"LIMIT",
+q:"QUESTION: When does a limit EXIST at a boundary point x = a in a piecewise function?",
+fn:null,hint:"Think about what LHL (left side) and RHL (right side) must do.",
+opts:[
+"When f(a) = 0",
+"When the Left-Hand Limit equals the Right-Hand Limit",
+"When the Left-Hand Limit is bigger than the Right-Hand Limit",
+"When f(a) exists at that point"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">The Rule:</span> Limit at x = a EXISTS only when:<br>
+<span class="expb">Left-Hand Limit (LHL) = Right-Hand Limit (RHL)</span><br><br>
+<span class="expb">What is LHL?</span> The value f(x) approaches when x comes from the LEFT side (values smaller than a). Use the piece where x &lt; a.<br><br>
+<span class="expb">What is RHL?</span> The value f(x) approaches when x comes from the RIGHT side (values bigger than a). Use the piece where x &gt; a.<br><br>
+If LHL = RHL → Limit = that value ✓<br>
+If LHL ≠ RHL → Limit DOES NOT EXIST (DNE) ✗`},
+
+{tag:"LIMIT",
+q:"QUESTION: Using the function below — find the limit as x approaches 2.",
+fn:{rows:[{f:"f(x) = x + 1",c:"if &nbsp; −2 &lt; x ≤ 2"},{f:"f(x) = 5 − x",c:"if &nbsp; 2 &lt; x &lt; 4"},{f:"f(x) = x² + 3",c:"if &nbsp; 4 ≤ x ≤ 10"}]},
+hint:"LHL: x comes from LEFT (x&lt;2) → use piece x+1 → plug x=2. RHL: x comes from RIGHT (x&gt;2) → use piece 5−x → plug x=2.",
+opts:[
+"Limit = 4",
+"Limit = 3",
+"Limit = 1",
+"Limit DOES NOT EXIST"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Boundary point = x = 2</span><br><br>
+<span class="expb">Step 1 — Find LHL (Left-Hand Limit):</span><br>
+x comes from left → x &lt; 2 → use piece: x + 1<br>
+Plug x = 2 into x + 1: 2 + 1 = <span class="expb">3</span><br><br>
+<span class="expb">Step 2 — Find RHL (Right-Hand Limit):</span><br>
+x comes from right → x &gt; 2 → use piece: 5 − x<br>
+Plug x = 2 into 5 − x: 5 − 2 = <span class="expb">3</span><br><br>
+<span class="expb">Step 3 — Compare:</span><br>
+LHL = 3 and RHL = 3 → EQUAL ✓<br>
+<span class="expb">Limit = 3 ✓ (Limit EXISTS)</span>`},
+
+{tag:"LIMIT",
+q:"QUESTION: Using the SAME function from Q11 — find the limit as x approaches 4.",
+fn:{rows:[{f:"f(x) = x + 1",c:"if &nbsp; −2 &lt; x ≤ 2"},{f:"f(x) = 5 − x",c:"if &nbsp; 2 &lt; x &lt; 4"},{f:"f(x) = x² + 3",c:"if &nbsp; 4 ≤ x ≤ 10"}]},
+hint:"LHL: x&lt;4 → use piece 5−x → plug x=4. RHL: x&gt;4 → use piece x²+3 → plug x=4. Compare results.",
+opts:[
+"Limit = 1",
+"Limit = 19",
+"Limit = 4",
+"Limit DOES NOT EXIST"
+],
+ans:3,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Boundary point = x = 4</span><br><br>
+<span class="expb">Step 1 — Find LHL (Left-Hand Limit):</span><br>
+x comes from left → x &lt; 4 → use piece: 5 − x<br>
+Plug x = 4: 5 − 4 = <span class="expb">1</span><br><br>
+<span class="expb">Step 2 — Find RHL (Right-Hand Limit):</span><br>
+x comes from right → x &gt; 4 → use piece: x² + 3<br>
+Plug x = 4: (4)² + 3 = 16 + 3 = <span class="expb">19</span><br><br>
+<span class="expb">Step 3 — Compare:</span><br>
+LHL = 1 and RHL = 19 → NOT EQUAL ✗<br>
+1 ≠ 19<br>
+<span class="expb">Limit DOES NOT EXIST ✗ (JUMP at x = 4)</span><br><br>
+The function suddenly jumps from value 1 to value 19 — like a staircase.`},
+
+{tag:"LIMIT",
+q:"QUESTION: For LHL (Left-Hand Limit), which piece of the function do you use?",
+fn:null,hint:"LHL means x is coming from the LEFT side of the boundary point.",
+opts:[
+"The piece where x &gt; a (right side piece)",
+"The piece where x = a (exactly at boundary)",
+"The piece where x &lt; a (left side piece)",
+"You can use any piece you like"
+],
+ans:2,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">LHL = Left-Hand Limit</span><br><br>
+x approaches from the LEFT means x is coming from values SMALLER than a.<br>
+So x &lt; a (x is less than a).<br>
+Therefore use the piece that covers: <span class="expb">x &lt; a</span><br><br>
+Then PLUG IN x = a into that piece's formula to get the LHL value.<br><br>
+<span class="expb">Similarly for RHL:</span><br>
+RHL = x approaches from RIGHT → x &gt; a → use piece where x &gt; a<br>
+Then plug in x = a into that formula.`},
+
+// SECTION D — CONTINUITY
+{sec:"📌 SECTION D — Continuity (3 Questions)",tag:"CONTINUITY",
+q:"QUESTION: What are ALL THREE conditions needed for f(x) to be continuous at x = b?",
+fn:null,hint:"Your sir's key equation: LHL = RHL = f(b). All three must be equal.",
+opts:[
+"Only f(b) must equal zero",
+"Only LHL must equal RHL (limit exists) — that is enough",
+"① f(b) exists AND ② LHL = RHL AND ③ the limit value equals f(b)",
+"Only f(b) must exist — nothing else needed"
+],
+ans:2,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">All THREE must hold:</span><br><br>
+① <span class="expb">f(b) exists</span> — the function has a real value at x = b (no division by zero, no undefined result)<br><br>
+② <span class="expb">LHL = RHL</span> — the limit exists at x = b (left side and right side give same value)<br><br>
+③ <span class="expb">Limit = f(b)</span> — the limit value must equal the actual function value<br><br>
+<span class="expb">Written as one equation:</span> lim f(x) = f(b) as x → b<br><br>
+If ANY ONE of the three fails → DISCONTINUOUS at that point ✗<br><br>
+<span class="expb">Analogy:</span> Like a train track — both rails must meet at the same height (no gap, no jump) at the junction.`},
+
+{tag:"CONTINUITY",
+q:"QUESTION: Using the function below — is f(x) continuous at x = 2?",
+fn:{rows:[{f:"f(x) = x + 4",c:"if &nbsp; 0 &lt; x ≤ 2"},{f:"f(x) = 8 − x",c:"if &nbsp; 2 &lt; x ≤ 6"}]},
+hint:"Find f(2) first, then LHL, then RHL. Check if all three equal each other.",
+opts:[
+"YES — Continuous at x = 2 (all three conditions pass)",
+"NO — f(2) does not exist",
+"NO — LHL does not equal RHL",
+"Cannot determine from this information"
+],
+ans:0,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Check all three conditions:</span><br><br>
+<span class="expb">① Find f(2):</span><br>
+Condition 0&lt;x≤2 includes x=2 (≤ sign). Use: x + 4<br>
+f(2) = 2 + 4 = <span class="expb">6</span><br><br>
+<span class="expb">② LHL (x → 2⁻):</span><br>
+x &lt; 2 → use piece x + 4 → plug x = 2<br>
+= 2 + 4 = <span class="expb">6</span><br><br>
+<span class="expb">③ RHL (x → 2⁺):</span><br>
+x &gt; 2 → use piece 8 − x → plug x = 2<br>
+= 8 − 2 = <span class="expb">6</span><br><br>
+f(2) = LHL = RHL = 6 → ALL THREE EQUAL ✓<br>
+<span class="expb">YES — Continuous at x = 2 ✓</span>`},
+
+{tag:"CONTINUITY",
+q:"QUESTION: Add a third piece x² + 9 for x &gt; 6. Is f(x) continuous at x = 6?",
+fn:{rows:[{f:"f(x) = x + 4",c:"if &nbsp; 0 &lt; x ≤ 2"},{f:"f(x) = 8 − x",c:"if &nbsp; 2 &lt; x ≤ 6"},{f:"f(x) = x² + 9",c:"if &nbsp; x &gt; 6"}]},
+hint:"LHL at x=6: use piece 8−x → plug 6. RHL at x=6: use piece x²+9 → plug 6. Are they equal?",
+opts:[
+"YES — Continuous at x = 6",
+"NO — JUMP Discontinuity (LHL ≠ RHL)",
+"NO — Hole Discontinuity (f(6) does not exist)",
+"NO — f(6) = 0 which causes discontinuity"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Check at x = 6:</span><br><br>
+<span class="expb">① Find f(6):</span><br>
+Condition 2&lt;x≤6 includes x=6 (≤). Use: 8 − x<br>
+f(6) = 8 − 6 = <span class="expb">2</span><br><br>
+<span class="expb">② LHL (x → 6⁻):</span><br>
+x &lt; 6 → use piece 8 − x → 8 − 6 = <span class="expb">2</span><br><br>
+<span class="expb">③ RHL (x → 6⁺):</span><br>
+x &gt; 6 → use piece x² + 9 → (6)² + 9 = 36 + 9 = <span class="expb">45</span><br><br>
+LHL = 2 but RHL = 45 → NOT EQUAL ✗ (2 ≠ 45)<br>
+<span class="expb">NO — JUMP Discontinuity at x = 6 ✗</span><br><br>
+The function suddenly leaps from 2 to 45 at x = 6 — like stepping off a cliff!`},
+
+// SECTION E — DERIVATIVES
+{sec:"📌 SECTION E — Derivatives (4 Questions)",tag:"DERIVATIVE",
+q:"QUESTION: What is the Power Rule and what is d/dx [ x⁴ ] ?",
+fn:null,hint:"Power Rule: bring the power DOWN as a multiplier in front, then reduce the power by 1.",
+opts:[
+"Power Rule: add 1 to power. So d/dx[x⁴] = x⁵ ÷ 5",
+"Power Rule: bring power down, reduce by 1. So d/dx[x⁴] = 4x³",
+"Power Rule: multiply by x. So d/dx[x⁴] = x⁵",
+"Power Rule: square the power. So d/dx[x⁴] = 16x²"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Power Rule formula: d/dx[xⁿ] = n · xⁿ⁻¹</span><br><br>
+<span class="expb">For x⁴, step by step:</span><br>
+Step 1: Write the power (4) as a multiplier in front<br>
+= 4 · x ...<br>
+Step 2: Reduce the power by 1: new power = 4 − 1 = 3<br>
+= 4 · x³<br><br>
+<span class="expb">Answer: d/dx[x⁴] = 4x³ ✓</span><br><br>
+<span class="expb">More examples:</span><br>
+d/dx[x²] = 2x<br>
+d/dx[x³] = 3x²<br>
+d/dx[x⁵] = 5x⁴<br>
+d/dx[x] = 1 (because x = x¹, power 1 comes down, power becomes 0, x⁰=1)`},
+
+{tag:"DERIVATIVE",
+q:"QUESTION: What is d/dx [ cos x ] ?",
+fn:null,hint:"Formula #7 from your notes Page 10. This one has a MINUS sign — very important!",
+opts:[
+"sin x &nbsp; (no minus sign)",
+"−sin x &nbsp; (WITH minus sign)",
+"−cos x",
+"sec² x"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">d/dx[cos x] = −sin x</span><br><br>
+The <span class="expb">MINUS sign is critical</span> — many students lose marks by forgetting it!<br><br>
+<span class="expb">Memory trick — the trig derivative cycle:</span><br>
+sin x → cos x → −sin x → −cos x → sin x → (repeats)<br><br>
+Going FORWARD (differentiating):<br>
+→ sin x becomes cos x (no minus)<br>
+→ cos x becomes −sin x (minus appears!)<br><br>
+<span class="expb">All trig derivatives from your notes:</span><br>
+d/dx[sin x] = cos x &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (NO minus)<br>
+d/dx[cos x] = −sin x &nbsp;&nbsp;&nbsp;&nbsp; (MINUS!)<br>
+d/dx[tan x] = sec² x &nbsp;&nbsp;&nbsp;&nbsp; (NO minus)<br>
+d/dx[cot x] = −cosec² x &nbsp;(MINUS!)<br>
+d/dx[sec x] = sec x · tan x &nbsp;(NO minus)<br>
+d/dx[cosec x] = −cosec x · cot x &nbsp;(MINUS!)`},
+
+{tag:"DERIVATIVE",
+q:"QUESTION: What is d/dx [ 2eˣ + 4tan(x) − cot(x) ] ? (This is Q4 from your notes!)",
+fn:null,hint:"Split into 3 terms. Remember: d/dx[cot x] = −cosec²x. Then −(−cosec²x) = +cosec²x",
+opts:[
+"2eˣ + 4sec²x + cosec²x",
+"2eˣ − 4sec²x − cosec²x",
+"2eˣ + 4sec x · tan x + cosec²x",
+"eˣ + sec²x + cosec²x"
+],
+ans:0,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Split into 3 separate terms and differentiate each:</span><br><br>
+<span class="expb">Term 1: d/dx[2eˣ]</span><br>
+Formula: d/dx[eˣ] = eˣ (eˣ is special — it never changes!)<br>
+Pull 2 out: 2 × eˣ = <span class="expb">2eˣ</span><br><br>
+<span class="expb">Term 2: d/dx[4tan(x)]</span><br>
+Formula: d/dx[tan x] = sec²x<br>
+Pull 4 out: 4 × sec²x = <span class="expb">4sec²x</span><br><br>
+<span class="expb">Term 3: d/dx[−cot(x)]</span><br>
+Formula: d/dx[cot x] = −cosec²x<br>
+So d/dx[−cot x] = −(−cosec²x) = <span class="expb">+cosec²x</span><br>
+(Subtracting a negative = adding positive!)<br><br>
+<span class="expb">Final answer: 2eˣ + 4sec²x + cosec²x ✓</span>`},
+
+{tag:"DERIVATIVE",
+q:"QUESTION: What is d/dx [ 3x⁴ + sin(2x) − 2x + 10 ] ? (Q3 from your notes — uses Chain Rule!)",
+fn:null,hint:"For sin(2x): use Chain Rule. Outside = sin(), inside = 2x. Diff outside × diff inside.",
+opts:[
+"12x³ + cos(2x) − 2",
+"12x³ + 2cos(2x) − 2",
+"3x³ + 2cos(2x) − 2",
+"12x³ − 2sin(2x) − 2"
+],
+ans:1,
+exp:`<span class="ct">✓ CORRECT!</span><br><br>
+<span class="expb">Split into 4 terms:</span><br><br>
+<span class="expb">d/dx[3x⁴]:</span><br>
+Pull 3 out. Power rule on x⁴: 3 × 4x³ = <span class="expb">12x³</span><br><br>
+<span class="expb">d/dx[sin(2x)] — CHAIN RULE needed!</span><br>
+Why? Because inside the sin there is "2x", not just plain x.<br>
+Outside function: sin( ) → differentiate to cos( ) — keep 2x inside<br>
+Inside function: 2x → differentiate to 2<br>
+Multiply: cos(2x) × 2 = <span class="expb">2cos(2x)</span><br><br>
+<span class="expb">d/dx[−2x]:</span><br>
+Constant multiple: −2 × 1 = <span class="expb">−2</span><br><br>
+<span class="expb">d/dx[10]:</span><br>
+Constant rule: any fixed number → 0 = <span class="expb">0</span><br><br>
+<span class="expb">Final answer: 12x³ + 2cos(2x) − 2 ✓</span>`}
+];
+
+let score=0,done=0;
+
+function build(){
+  const box=document.getElementById('qbox');
+  box.innerHTML='';
+  let lastSec='';
+  Qs.forEach((q,i)=>{
+    if(q.sec&&q.sec!==lastSec){
+      lastSec=q.sec;
+      const s=document.createElement('div');
+      s.className='seclbl';
+      s.textContent=q.sec;
+      box.appendChild(s);
+    }
+    const card=document.createElement('div');
+    card.className='qcard';
+    card.id='qc'+i;
+    let fnHTML='';
+    if(q.fn){
+      fnHTML=`<div class="funcbox">
+        <div class="funclabel">GIVEN FUNCTION:</div>
+        <div class="pieces">
+          <div class="bigbrace">{</div>
+          <div class="rows">${q.fn.rows.map(r=>`<div class="prow">
+            <div class="pform">${r.f}</div>
+            <div class="pcond">${r.c}</div>
+          </div>`).join('')}</div>
+        </div>
+      </div>`;
+    }
+    let hintHTML='';
+    if(q.hint) hintHTML=`<div class="hint">💡 <strong>Hint:</strong> ${q.hint}</div>`;
+    card.innerHTML=`
+      <div class="qnum">QUESTION ${i+1} of ${Qs.length}</div>
+      <span class="qtag">${q.tag}</span>
+      <div class="qtext">${q.q}</div>
+      ${fnHTML}${hintHTML}
+      <div class="opts" id="o${i}">
+        ${q.opts.map((o,j)=>`<button class="obtn" onclick="chk(${i},${j})">
+          <span class="letter">${'ABCD'[j]}.</span><span>${o}</span>
+        </button>`).join('')}
+      </div>
+      <div class="exp" id="ex${i}"></div>`;
+    box.appendChild(card);
+  });
+}
+
+function chk(qi,oi){
+  const q=Qs[qi];
+  const btns=document.querySelectorAll(`#o${qi} .obtn`);
+  btns.forEach(b=>b.disabled=true);
+  const expEl=document.getElementById('ex'+qi);
+  const card=document.getElementById('qc'+qi);
+  const correct=oi===q.ans;
+  if(correct){
+    btns[oi].className='obtn correct';
+    card.className='qcard ok';
+    score++;
+  } else {
+    btns[oi].className='obtn wrong';
+    btns[q.ans].className='obtn showans';
+    card.className='qcard bad';
+  }
+  expEl.innerHTML=(correct?'':
+    `<span class="wt">✗ Wrong — Correct answer is ${' ABCD'[q.ans+1]}.</span><br><br>`)+
+    q.exp.replace('✓ CORRECT!',correct?'✓ CORRECT!':'EXPLANATION:');
+  expEl.className='exp show';
+  done++;
+  document.getElementById('sc').textContent=`${score} / ${Qs.length}`;
+  document.getElementById('pb').style.width=`${done/Qs.length*100}%`;
+  if(done===Qs.length){
+    const pct=Math.round(score/Qs.length*100);
+    const msg=pct>=80?'🎉 Excellent! You are ready for the exam!':
+      pct>=60?'👍 Good — review the wrong answers and you will be ready!':
+      '📚 Keep revising — read the explanations for every wrong answer!';
+    document.getElementById('fscore').textContent=`${score} / ${Qs.length} — ${pct}%`;
+    document.getElementById('fmsg').textContent=msg;
+    document.getElementById('finalbox').className='finalbox show';
+  }
+}
+
+function resetQ(){
+  score=0;done=0;
+  document.getElementById('sc').textContent='0 / '+Qs.length;
+  document.getElementById('pb').style.width='0%';
+  document.getElementById('finalbox').className='finalbox';
+  build();
+  window.scrollTo(0,0);
+}
+
+build();
+</script>
+</body>
+</html>
